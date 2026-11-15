@@ -1,3 +1,4 @@
+import { isFullscreenActive, isFullscreenSupported, toggleFullscreen } from './fullscreen';
 import type { WeaponMode } from './weapon-mode';
 
 export interface HudAim {
@@ -102,6 +103,13 @@ export function createPlayerHud(): PlayerHud {
   reticle.className = 'hud-reticle';
   reticle.innerHTML = '<i></i>';
 
+  const fullscreen = document.createElement('button');
+  fullscreen.type = 'button';
+  fullscreen.className = 'hud-fullscreen';
+  fullscreen.textContent = 'FULLSCREEN';
+  fullscreen.setAttribute('aria-label', 'Toggle fullscreen');
+  fullscreen.hidden = !isFullscreenSupported();
+
   const docking = document.createElement('div');
   docking.className = 'dock-align';
   const dockingTitle = document.createElement('div');
@@ -130,10 +138,24 @@ export function createPlayerHud(): PlayerHud {
   });
   for (const row of dockingRows) docking.append(row.row);
   docking.append(dockingStatus);
-  element.append(identity, hint, reticle, docking);
+  element.append(identity, hint, reticle, docking, fullscreen);
   document.body.append(element);
 
   let hintTimer: ReturnType<typeof setTimeout> | null = null;
+  const syncFullscreen = (): void => {
+    const active = isFullscreenActive();
+    fullscreen.textContent = active ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
+    fullscreen.classList.toggle('hud-fullscreen--active', active);
+  };
+  const onFullscreenChange = (): void => syncFullscreen();
+  fullscreen.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    void toggleFullscreen().then(syncFullscreen);
+  });
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+  syncFullscreen();
 
   const setHint = (text: string, persist = false): void => {
     hint.textContent = text;
@@ -218,6 +240,8 @@ export function createPlayerHud(): PlayerHud {
     setHint,
     destroy(): void {
       if (hintTimer) clearTimeout(hintTimer);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
       element.remove();
     },
   };

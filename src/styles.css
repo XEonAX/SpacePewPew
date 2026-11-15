@@ -355,6 +355,37 @@ body.touch-ui .flight-telemetry {
     monospace;
 }
 
+.hud-fullscreen {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  pointer-events: auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(127, 223, 255, 0.32);
+  border-radius: 5px;
+  background: rgba(5, 10, 18, 0.62);
+  color: #9fdff5;
+  font:
+    9px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.12em;
+  touch-action: manipulation;
+}
+
+.hud-fullscreen:hover,
+.hud-fullscreen:focus-visible,
+.hud-fullscreen:active {
+  border-color: rgba(127, 223, 255, 0.8);
+  color: #e8fbff;
+}
+
+.hud-fullscreen--active {
+  border-color: rgba(255, 190, 96, 0.55);
+  color: #ffd18a;
+}
+
 .hud-id {
   position: absolute;
   left: 14px;
